@@ -1,0 +1,161 @@
+package DataBaseProjectM;
+
+
+import java.awt.EventQueue;
+import java.awt.Point;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+
+
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+
+import java.awt.Font;
+import javax.swing.JTextField;
+import java.awt.Color;
+import javax.swing.JPasswordField;
+import javax.swing.ImageIcon;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+
+public class mangerSignin extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private Point initialClick;
+    private JTextField textField;
+    private JPasswordField passwordField;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    mangerSignin frame = new mangerSignin();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public mangerSignin() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setForeground(new Color(0, 0, 0));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        contentPane.setLayout(null); // Manual positioning for buttons
+        setContentPane(contentPane);
+        
+        JLabel lblNewLabel_1 = new JLabel("Manager ID");
+        lblNewLabel_1.setForeground(Color.WHITE);
+        lblNewLabel_1.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        lblNewLabel_1.setBounds(88, 204, 236, 38);
+        contentPane.add(lblNewLabel_1);
+        
+        textField = new JTextField();
+        textField.setColumns(10);
+        textField.setBounds(100, 265, 321, 45);
+        contentPane.add(textField);
+        
+        JLabel lblNewLabel_4 = new JLabel("Manager Password");
+        lblNewLabel_4.setForeground(Color.WHITE);
+        lblNewLabel_4.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        lblNewLabel_4.setBounds(88, 335, 345, 45);
+        contentPane.add(lblNewLabel_4);
+        
+        passwordField = new JPasswordField();
+        passwordField.setBounds(100, 404, 321, 45);
+        contentPane.add(passwordField);
+        
+        JButton btnNewButton = new JButton("LOG IN");
+        btnNewButton.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		 String userId = textField.getText();
+                 String password = new String(passwordField.getPassword());
+
+                 String url = "jdbc:mysql://localhost:3306/databaseMAC";
+                 String user = "root";
+                 String dbPassword = "12345qweASD";
+
+                 try (Connection conn = DriverManager.getConnection(url, user, dbPassword)) {
+                     String sql = "SELECT * FROM MANAGER WHERE Manager_ID = ? ";
+
+                     try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                         pstmt.setString(1, userId);
+
+                         try (ResultSet rs = pstmt.executeQuery()) {
+                             if (rs.next()) {
+                                 JOptionPane.showMessageDialog(contentPane, "Login Successful!");
+                                 MangerView frame1 = new MangerView();
+                     			frame1.setVisible(true);
+                                 dispose();
+                             } else {
+                                 JOptionPane.showMessageDialog(contentPane, "Invalid User ID or Password", "Login Error", JOptionPane.ERROR_MESSAGE);
+                             }
+                         }
+                     }
+                 } catch (SQLException ex) {
+                     ex.printStackTrace();
+                     JOptionPane.showMessageDialog(contentPane, "Database connection error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                 }
+                 
+             }
+        		
+    
+        });
+        btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 25));
+        btnNewButton.setBounds(170, 494, 154, 45);
+        contentPane.add(btnNewButton);
+        
+        JLabel lblNewLabel = new JLabel("Welcome to McDonalds");
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 38));
+        lblNewLabel.setBounds(309, 21, 505, 70);
+        contentPane.add(lblNewLabel);
+        
+        JButton btnNewButton_2 = new JButton("Turn off");
+        btnNewButton_2.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+        btnNewButton_2.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		System.exit(0);
+        	}
+        });
+        btnNewButton_2.setBounds(1046, 603, 132, 45);
+        contentPane.add(btnNewButton_2);
+        
+        JLabel lblNewLabel_5 = new JLabel("New label");
+        lblNewLabel_5.setIcon(new ImageIcon("/Users/samar43/Desktop/1dc64986b9c2b43d4ff1a3fd8cd436bb-removebg-preview.png"));
+        lblNewLabel_5.setBounds(553, 171, 429, 457);
+        contentPane.add(lblNewLabel_5);
+        
+        // Optional: Add functionality for dragging the window
+        addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                initialClick = e.getPoint();
+            }
+        });
+
+        addMouseMotionListener(new MouseMotionAdapter() {
+            public void mouseDragged(MouseEvent e) {
+                int deltaX = e.getX() - initialClick.x;
+                int deltaY = e.getY() - initialClick.y;
+                setLocation(getLocation().x + deltaX, getLocation().y + deltaY);
+            }
+        });
+    }
+}

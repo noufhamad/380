@@ -1,0 +1,104 @@
+package DataBaseProjectM;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.sql.*;
+
+public class ManagerViewAllOrders extends JFrame {
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTable table;
+    private DefaultTableModel tableModel;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                ManagerViewAllOrders frame = new ManagerViewAllOrders(); 
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    private void loadData() {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC"; 
+        String user = "root";
+        String password = "12345qweASD"; 
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                String sql = "SELECT * FROM ORDERS"; // استعلام لجلب جميع الطلبات
+                try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                    try (ResultSet rs = stmt.executeQuery()) {
+                        ResultSetMetaData metaData = rs.getMetaData();
+                        int columnCount = metaData.getColumnCount();
+
+                        for (int i = 1; i <= columnCount; i++) {
+                            tableModel.addColumn(metaData.getColumnName(i));
+                        }
+
+                        while (rs.next()) {
+                            Object[] row = new Object[columnCount];
+                            for (int i = 1; i <= columnCount; i++) {
+                                row[i - 1] = rs.getObject(i);
+                            }
+                            tableModel.addRow(row);
+                        }
+                    }
+                }
+            }
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Driver not found: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "خطأ في الاتصال بقاعدة البيانات: " + e.getMessage(),
+                    "خطأ", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public ManagerViewAllOrders() {
+        setTitle("All Orders");
+        setBounds(100, 100, 1200, 700);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("All Orders");
+        lblNewLabel.setBounds(471, 23, 342, 53);
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblNewLabel);
+
+        tableModel = new DefaultTableModel();
+        table = new JTable(tableModel);
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBounds(112, 108, 1013, 400); 
+        contentPane.add(scrollPane);
+
+        loadData();
+
+        JButton btnBack = new JButton("Back");
+        btnBack.addActionListener(e -> {
+        	MangerView frame = new MangerView();
+            frame.setVisible(true);
+            dispose();
+        });
+        btnBack.setBackground(new Color(255, 204, 0));
+        btnBack.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        btnBack.setForeground(Color.BLACK);
+        btnBack.setBounds(566, 538, 150, 40);
+        contentPane.add(btnBack);
+    }
+}

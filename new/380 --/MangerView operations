@@ -1,0 +1,128 @@
+package DataBaseProjectM;
+
+import java.awt.EventQueue;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import java.awt.Color;
+import javax.swing.JLabel;
+import java.awt.Font;
+import javax.swing.JButton;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import javax.swing.ImageIcon;
+
+public class MangerView extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					MangerView frame = new MangerView();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	
+	public MangerView() {
+		setTitle("McDonalds");
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setBounds(100, 100, 1200, 700);
+		contentPane = new JPanel();
+		contentPane.setBackground(new Color(159, 42, 35));
+		contentPane.setForeground(new Color(159, 42, 35));
+		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+		setContentPane(contentPane);
+		contentPane.setLayout(null);
+		
+		JButton btnNewCustomer = new JButton("New Customer");
+		btnNewCustomer.setForeground(Color.BLACK);
+		btnNewCustomer.setFont(new Font("Bangla MN", Font.BOLD, 28));
+		btnNewCustomer.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Customer frame = new Customer();
+				frame.setVisible(true);
+			}
+		});
+		btnNewCustomer.setBounds(114, 109, 369, 91);
+		contentPane.add(btnNewCustomer);
+		
+		JButton btnViewByCustomer = new JButton("View by customer ID");
+		btnViewByCustomer.setFont(new Font("Bangla MN", Font.BOLD, 28));
+		btnViewByCustomer.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+				retrieveCorder frame1 = new retrieveCorder();
+    			frame1.setVisible(true);
+			}
+		});
+		btnViewByCustomer.setBounds(730, 239, 369, 91);
+		contentPane.add(btnViewByCustomer);
+		
+		JButton btnEditOrder = new JButton("Edit Order");
+		btnEditOrder.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+				ManagerEditOrder frame = new ManagerEditOrder();
+				frame.setVisible(true);
+			}
+		});
+		btnEditOrder.setFont(new Font("Bangla MN", Font.BOLD, 28));
+		btnEditOrder.setBounds(730, 109, 369, 91);
+		contentPane.add(btnEditOrder);
+		
+		JButton btnLogOut = new JButton("Log Out");
+		btnLogOut.setFont(new Font("Bangla MN", Font.BOLD, 18));
+		btnLogOut.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+
+                mangerSignin frame = new mangerSignin();
+                frame.setVisible(true);
+			}
+		});
+		btnLogOut.setBounds(18, 612, 199, 54);
+		btnLogOut.setForeground(new Color(159, 42, 35));
+		contentPane.add(btnLogOut);
+		
+		JButton btnCancelOrder = new JButton("Cancel Order");
+		btnCancelOrder.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+				MangerDelete frame = new MangerDelete();
+				frame.setVisible(true);
+			}
+		});
+		btnCancelOrder.setFont(new Font("Bangla MN", Font.BOLD, 28));
+		btnCancelOrder.setBounds(114, 239, 369, 91);
+		contentPane.add(btnCancelOrder);
+		
+		JButton btnViewOrderHistory_1 = new JButton("View orders History");
+		btnViewOrderHistory_1.setFont(new Font("Bangla MN", Font.BOLD, 28));
+		btnViewOrderHistory_1.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+				ManagerViewAllOrders frame = new ManagerViewAllOrders();
+				frame.setVisible(true);
+			}
+		});
+		btnViewOrderHistory_1.setBounds(114, 366, 369, 91);
+		contentPane.add(btnViewOrderHistory_1);
+		
+		JLabel lblNewLabel = new JLabel("");
+		lblNewLabel.setIcon(new ImageIcon("/Users/samar43/Desktop/IMG_8860-removebg-preview copy 2.png"));
+		lblNewLabel.setBounds(262, 524, 775, 142);
+		contentPane.add(lblNewLabel);
+	}
+
+}

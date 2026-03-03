@@ -1,0 +1,245 @@
+package DataBaseProjectM;
+import java.awt.Color;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.event.ActionListener;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.awt.event.ActionEvent;
+
+public class Insert extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTextField txtPrice;
+    private JTextField txtDate;
+
+   
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                Insert frame = new Insert(1); 
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+ 
+    public Insert(int customerId) {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+     
+        JLabel lblNewLabel = new JLabel("Adding order");
+        lblNewLabel.setBounds(457, 37, 360, 60);
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 38));
+        contentPane.add(lblNewLabel);
+
+       
+        JLabel lblOrderType = new JLabel("Order Type:");
+        lblOrderType.setBounds(254, 170, 265, 41);
+        lblOrderType.setForeground(Color.WHITE);
+        lblOrderType.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        contentPane.add(lblOrderType);
+
+       
+        JRadioButton rdbtnPartyRoom = new JRadioButton("Party Room");
+        rdbtnPartyRoom.setBounds(518, 174, 203, 33);
+        rdbtnPartyRoom.setForeground(Color.WHITE);
+        rdbtnPartyRoom.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        contentPane.add(rdbtnPartyRoom);
+
+        
+        JRadioButton rdbtnFoodTruck = new JRadioButton("Food Truck");
+        rdbtnFoodTruck.setBounds(746, 170, 201, 33);
+        rdbtnFoodTruck.setForeground(Color.WHITE);
+        rdbtnFoodTruck.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        contentPane.add(rdbtnFoodTruck);
+
+      
+        ButtonGroup group = new ButtonGroup();
+        group.add(rdbtnPartyRoom);
+        group.add(rdbtnFoodTruck);
+
+       
+        JLabel lblPackageType = new JLabel("Package Type:");
+        lblPackageType.setBounds(254, 232, 247, 49);
+        lblPackageType.setForeground(Color.WHITE);
+        lblPackageType.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        contentPane.add(lblPackageType);
+
+        JComboBox<String> comboBox = new JComboBox<>();
+        comboBox.setFont(new Font("Bangla MN", Font.PLAIN, 13));
+        comboBox.setBounds(513, 240, 295, 33);
+        contentPane.add(comboBox);
+
+       
+        String[] partyRoomPackages = {
+            "1-Special Package", "2-Birthday Package", "3-Celebration Package", "4-Elegant Evening Package"
+        };
+        String[] foodTruckPackages = {
+            "1-Street Feast Package", "2-Foodie Fiesta Package", "3-Signature Street Package", "4-Bite & Sip Package"
+        };
+
+        ActionListener updateComboBox = e -> {
+            comboBox.removeAllItems();
+            if (rdbtnPartyRoom.isSelected()) {
+                for (String item : partyRoomPackages) {
+                    comboBox.addItem(item);
+                }
+            } else if (rdbtnFoodTruck.isSelected()) {
+                for (String item : foodTruckPackages) {
+                    comboBox.addItem(item);
+                }
+            }
+        };
+
+        rdbtnPartyRoom.addActionListener(updateComboBox);
+        rdbtnFoodTruck.addActionListener(updateComboBox);
+
+        JLabel lblPrice = new JLabel("Price:");
+        lblPrice.setBounds(254, 300, 178, 51);
+        lblPrice.setForeground(Color.WHITE);
+        lblPrice.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        contentPane.add(lblPrice);
+
+        txtPrice = new JTextField();
+        txtPrice.setBounds(518, 304, 299, 41);
+        contentPane.add(txtPrice);
+        txtPrice.setColumns(10);
+        
+        JLabel lblOrderDate = new JLabel("Order Date:");
+        lblOrderDate.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        lblOrderDate.setBounds(254, 363, 212, 49);
+        lblOrderDate.setForeground(Color.WHITE);
+        contentPane.add(lblOrderDate);
+
+        LocalDate currentOrderDate = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        String formattedOrderDate = currentOrderDate.format(formatter);
+
+        JTextField txtOrderDate = new JTextField(formattedOrderDate);
+        txtOrderDate.setBounds(518, 366, 299, 41);
+        contentPane.add(txtOrderDate);
+        txtOrderDate.setEditable(false);
+
+        JLabel lblDate = new JLabel("Date:");
+        lblDate.setBounds(254, 424, 178, 41);
+        lblDate.setForeground(Color.WHITE);
+        lblDate.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        contentPane.add(lblDate);
+
+        txtDate = new JTextField("dd-mm-yyyy");
+        txtDate.setBounds(518, 423, 299, 41);
+        contentPane.add(txtDate);
+        txtDate.setColumns(10);
+
+        JLabel lblStatus = new JLabel("Status:");
+        lblStatus.setBounds(254, 490, 178, 41);
+        lblStatus.setForeground(Color.WHITE);
+        lblStatus.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        contentPane.add(lblStatus);
+
+        JRadioButton rdbtnConfirmed = new JRadioButton("Confirmed");
+        rdbtnConfirmed.setBounds(520, 494, 201, 33);
+        rdbtnConfirmed.setForeground(Color.WHITE);
+        rdbtnConfirmed.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        contentPane.add(rdbtnConfirmed);
+
+        JRadioButton rdbtnNotConfirmed = new JRadioButton("Waiting for payment");
+        rdbtnNotConfirmed.setBounds(733, 494, 255, 33);
+        rdbtnNotConfirmed.setForeground(Color.WHITE);
+        rdbtnNotConfirmed.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        contentPane.add(rdbtnNotConfirmed);
+
+        ButtonGroup statusGroup = new ButtonGroup();
+        statusGroup.add(rdbtnConfirmed);
+        statusGroup.add(rdbtnNotConfirmed);
+
+        JButton btnConfirmOrder = new JButton("Set Order");
+        btnConfirmOrder.setBounds(469, 566, 277, 60);
+        btnConfirmOrder.setForeground(new Color(159, 42, 35));
+        btnConfirmOrder.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        contentPane.add(btnConfirmOrder);
+
+        JButton btnNewButton = new JButton("Back");
+        btnNewButton.addActionListener(e -> {
+            dispose();
+        });
+        btnNewButton.setBackground(Color.WHITE);
+        btnNewButton.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        btnNewButton.setBounds(51, 617, 132, 49);
+        contentPane.add(btnNewButton);
+
+        btnConfirmOrder.addActionListener(e -> {
+            try {
+                String orderType = rdbtnPartyRoom.isSelected() ? "Party Room" : "Food Truck";
+                String packageType = (String) comboBox.getSelectedItem();
+                String price = txtPrice.getText().trim();
+                String orderDate = txtDate.getText().trim();
+                String status = rdbtnConfirmed.isSelected() ? "Confirmed" : "Waiting for payment";
+                String eventDate = txtDate.getText().trim(); 
+
+                saveOrderToDatabase(customerId, orderType, packageType, orderDate, eventDate, price, status);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(contentPane, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+    }
+
+    private void saveOrderToDatabase(int customerId, String orderType, String packageType, String orderDate, String eventDate, String price, String status) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            String checkCustomerQuery = "SELECT COUNT(*) FROM CUSTOMER WHERE Customer_Id = ?";
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkCustomerQuery)) {
+                checkStmt.setInt(1, customerId);
+                ResultSet rs = checkStmt.executeQuery();
+                rs.next();
+                if (rs.getInt(1) == 0) {
+                    JOptionPane.showMessageDialog(contentPane, "Customer ID not found. Please check the customer details.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
+
+            String query = "INSERT INTO ORDERS (Order_Date, Type_Of_Order, Event_Date,Status, C_ID) VALUES (?, ?, ?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                stmt.setString(1, orderDate);
+                stmt.setString(2, orderType);
+                stmt.setString(3, eventDate); 
+                stmt.setString(4, status); 
+                stmt.setInt(5, customerId); 
+                stmt.executeUpdate();
+                JOptionPane.showMessageDialog(contentPane, "Order Added Successfully!");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

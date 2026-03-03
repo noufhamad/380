@@ -1,0 +1,138 @@
+package DataBaseProject;import java.awt.EventQueue;
+import java.awt.EventQueue;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.JOptionPane;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import javax.swing.ImageIcon;
+
+public class DeleteAcc extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+	private int customerId;  
+
+	private static final String DB_URL = "jdbc:mysql://localhost:3306/databaseMAC"; 
+	private static final String DB_USERNAME = "root"; 
+	private static final String DB_PASSWORD = "12345qweASD";  
+
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					int customerId = 1; 
+					DeleteAcc frame = new DeleteAcc(customerId);
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	public DeleteAcc(int customerId) {
+		setTitle("Delete Account");
+		this.customerId = customerId;  
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setBounds(100, 100, 1200, 700);
+		contentPane = new JPanel();
+		contentPane.setBackground(new Color(159, 42, 35));
+		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+		setContentPane(contentPane);
+		contentPane.setLayout(null);
+
+		JLabel lblNewLabel = new JLabel("Delete Account");
+		lblNewLabel.setBounds(413, 97, 298, 52);
+		lblNewLabel.setForeground(new Color(255, 204, 0));
+		lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 33));
+		contentPane.add(lblNewLabel);
+
+		JLabel lblNewLabel_1 = new JLabel("By deleting your account, all your information and order history ");
+		lblNewLabel_1.setForeground(new Color(255, 255, 255));
+		lblNewLabel_1.setBounds(202, 230, 759, 67);
+		lblNewLabel_1.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+		contentPane.add(lblNewLabel_1);
+
+		JLabel lblNewLabel_2 = new JLabel("will be permanently removed. This action cannot be undone.");
+		lblNewLabel_2.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+		lblNewLabel_2.setForeground(new Color(255, 255, 255));
+		lblNewLabel_2.setBounds(215, 292, 755, 72);
+		contentPane.add(lblNewLabel_2);
+
+		JButton btnNewButton = new JButton("Delete");
+		btnNewButton.setBackground(new Color(255, 204, 0));
+		btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+		btnNewButton.setForeground(new Color(204, 0, 0));
+		btnNewButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				int response = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete your account?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+				if (response == JOptionPane.YES_OPTION) {
+					deleteAccount(customerId);
+			                CustomerFrame frame = new CustomerFrame();
+			                frame.setVisible(true);
+			                dispose();
+				}
+			}
+		});
+		btnNewButton.setBounds(368, 378, 156, 45);
+		contentPane.add(btnNewButton);
+
+		JButton btnCancel = new JButton("Cancel");
+		btnCancel.setForeground(new Color(255, 204, 0));
+		btnCancel.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+		btnCancel.setBackground(new Color(255, 204, 0));
+		btnCancel.setBounds(618, 378, 156, 45);
+		btnCancel.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+			}
+		});
+		contentPane.add(btnCancel);
+		
+		JLabel lblNewLabel_3 = new JLabel("New label");
+		lblNewLabel_3.setIcon(new ImageIcon("/Users/samar43/Desktop/macImage1 (1).png"));
+		lblNewLabel_3.setBounds(431, 435, 310, 202);
+		contentPane.add(lblNewLabel_3);
+	}
+
+	private void deleteAccount(int customerId) {
+		Connection conn = null;
+		PreparedStatement stmt = null;
+
+		try {
+			conn = DriverManager.getConnection(DB_URL, DB_USERNAME, DB_PASSWORD);
+
+			String sql = "DELETE FROM CUSTOMER WHERE Customer_id = ?";
+			stmt = conn.prepareStatement(sql);
+			stmt.setInt(1, customerId);
+
+			int rowsAffected = stmt.executeUpdate();
+
+			if (rowsAffected > 0) {
+				JOptionPane.showMessageDialog(null, "Account deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+			} else {
+				JOptionPane.showMessageDialog(null, "Account not found!", "Error", JOptionPane.ERROR_MESSAGE);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(null, "Error occurred while deleting the account.", "Error", JOptionPane.ERROR_MESSAGE);
+		} finally {
+			try {
+				if (stmt != null) stmt.close();
+				if (conn != null) conn.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+}

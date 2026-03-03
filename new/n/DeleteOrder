@@ -1,0 +1,147 @@
+package DataBaseProject;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.sql.*;
+
+public class DeleteOrder extends JFrame {
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTable table;
+    private DefaultTableModel tableModel;
+    private int customerId; 
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                DeleteOrder frame = new DeleteOrder(1);
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+  
+    private void loadData() {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";  
+        String user = "root";
+        String password = "12345qweASD";
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                String sql = "SELECT * FROM ORDERS WHERE C_ID = ?"; 
+                try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                    stmt.setInt(1, customerId); 
+
+                    try (ResultSet rs = stmt.executeQuery()) {
+                        ResultSetMetaData metaData = rs.getMetaData();
+                        int columnCount = metaData.getColumnCount();
+
+                        for (int i = 1; i <= columnCount; i++) {
+                            tableModel.addColumn(metaData.getColumnName(i));
+                        }
+
+                        while (rs.next()) {
+                            Object[] row = new Object[columnCount];
+                            for (int i = 1; i <= columnCount; i++) {
+                                row[i - 1] = rs.getObject(i);
+                            }
+                            tableModel.addRow(row);
+                        }
+                    }
+                }
+            }
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Driver not found: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "خطأ في الاتصال بقاعدة البيانات: " + e.getMessage(),
+                    "خطأ", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+   
+    public DeleteOrder(int customerId) { 
+        this.customerId = customerId;  
+        setTitle("Delete Orders");
+        setBounds(100, 100, 1200, 700);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("Delete Order");
+        lblNewLabel.setBounds(490, 21, 242, 44);
+        lblNewLabel.setForeground(new Color(255, 204, 0));
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 30));
+        contentPane.add(lblNewLabel);
+
+        tableModel = new DefaultTableModel();
+        table = new JTable(tableModel);
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBounds(148, 92, 893, 332);
+        contentPane.add(scrollPane);
+
+        JButton btnDelete = new JButton("Delete");
+        btnDelete.setBackground(new Color(255, 204, 0));
+        btnDelete.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnDelete.setForeground(new Color(204, 0, 0));
+        btnDelete.setBounds(372, 463, 178, 55);
+        contentPane.add(btnDelete);
+
+        JButton btnCancel = new JButton("Cancel");
+        btnCancel.setBackground(Color.ORANGE);
+        btnCancel.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnCancel.setForeground(Color.ORANGE);
+        btnCancel.setBounds(657, 464, 178, 54);
+        contentPane.add(btnCancel);
+
+        loadData();
+
+        btnDelete.addActionListener(e -> {
+            int selectedRow = table.getSelectedRow();
+            if (selectedRow != -1) {
+                int orderId = (int) tableModel.getValueAt(selectedRow, 0); 
+
+                try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/databaseMAC", "root", "12345qweASD")) {
+                    String sql = "DELETE FROM ORDERS WHERE Order_Num = ?"; 
+                    try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                        pstmt.setInt(1, orderId);
+
+                        int rowsAffected = pstmt.executeUpdate();
+                        if (rowsAffected > 0) {
+                            JOptionPane.showMessageDialog(contentPane, "The Order has been deleted");
+                            tableModel.removeRow(selectedRow);
+                        } else {
+                            JOptionPane.showMessageDialog(contentPane, "لم يتم العثور على الطلب.");
+                        }
+                    }
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(contentPane, "خطأ أثناء حذف الطلب: " + ex.getMessage(),
+                            "خطأ", JOptionPane.ERROR_MESSAGE);
+                }
+            } else {
+                JOptionPane.showMessageDialog(contentPane, "يرجى اختيار طلب للحذف.");
+                
+                JLabel lblNewLabel_1 = new JLabel("New label");
+                lblNewLabel_1.setIcon(new ImageIcon("/Users/samar43/Desktop/macImage1 (1).png"));
+                lblNewLabel_1.setBounds(26, 431, 293, 227);
+                contentPane.add(lblNewLabel_1);
+            }
+        });
+
+        btnCancel.addActionListener(e -> dispose());
+    }
+}

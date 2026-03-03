@@ -1,0 +1,141 @@
+package DataBaseProject;
+import java.awt.*;
+import java.sql.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+public class CustomerPay extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private int orderId;
+    private int customerId;
+
+    private JLabel lblOrderId, lblOrderType, lblOrderDate;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                CustomerPay frame = new CustomerPay(1, 1); // افتراضياً
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    public CustomerPay(int orderId, int customerId) {
+        setTitle("Pay ");
+        this.orderId = orderId;
+        this.customerId = customerId;
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblPayBill = new JLabel("Pay Bill");
+        lblPayBill.setBounds(514, 31, 234, 88);
+        lblPayBill.setForeground(new Color(255, 204, 0));
+        lblPayBill.setFont(new Font("Bangla MN", Font.BOLD, 38));
+        contentPane.add(lblPayBill);
+
+        lblOrderId = new JLabel("Order ID: ");
+        lblOrderId.setBounds(270, 193, 558, 52);
+        lblOrderId.setForeground(Color.WHITE);
+        lblOrderId.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblOrderId);
+
+        lblOrderType = new JLabel("Order Type: ");
+        lblOrderType.setBounds(270, 257, 526, 51);
+        lblOrderType.setForeground(Color.WHITE);
+        lblOrderType.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblOrderType);
+
+        lblOrderDate = new JLabel("Order Date: ");
+        lblOrderDate.setBounds(270, 326, 526, 51);
+        lblOrderDate.setForeground(Color.WHITE);
+        lblOrderDate.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblOrderDate);
+
+        JButton btnPay = new JButton("Pay");
+        btnPay.addActionListener(e -> {
+            updateOrderStatusToPaid(orderId);
+            JOptionPane.showMessageDialog(contentPane, "Order Paid Successfully!");
+            dispose();
+        });
+        btnPay.setFont(new Font("Lucida Grande", Font.BOLD, 28));
+        btnPay.setBounds(514, 452, 161, 52);
+        contentPane.add(btnPay);
+
+        JButton btnBack = new JButton("Back");
+        btnBack.addActionListener(e -> {
+            dispose();
+            CustomerView frame = new CustomerView(customerId);
+            frame.setVisible(true);
+        });
+        btnBack.setFont(new Font("Lucida Grande", Font.BOLD, 26));
+        btnBack.setBounds(52, 598, 136, 40);
+        contentPane.add(btnBack);
+
+        fetchLastOrderDetails(orderId, customerId);
+    }
+
+    private void fetchLastOrderDetails(int orderId, int customerId) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            // جلب آخر طلب بناءً على Customer_ID
+            String query = "SELECT Order_Num, Type_Of_Order, Order_Date " +
+                           "FROM ORDERS " +
+                           "WHERE C_ID = ? AND Order_Num = ? " +
+                           "LIMIT 1";
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, customerId);
+                pstmt.setInt(2, orderId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        int fetchedOrderId = rs.getInt("Order_Num");
+                        String orderType = rs.getString("Type_Of_Order");
+                        String orderDate = rs.getString("Order_Date");
+
+                        // تحديث القيم في واجهة المستخدم
+                        lblOrderId.setText("Order ID: " + fetchedOrderId);
+                        lblOrderType.setText("Order Type: " + orderType);
+                        lblOrderDate.setText("Order Date: " + orderDate);
+                    } else {
+                        JOptionPane.showMessageDialog(contentPane, "No matching order found!", "No Orders", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void updateOrderStatusToPaid(int orderId) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            String query = "UPDATE ORDERS SET Status = 'Confirmed' WHERE Order_Num = ?";
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, orderId);
+                int rowsUpdated = pstmt.executeUpdate();
+                if (rowsUpdated > 0) {
+                    System.out.println("Order paid successfully!");
+                } else {
+                    System.out.println("No order found!");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}

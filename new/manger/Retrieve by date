@@ -1,0 +1,91 @@
+package GUI;
+
+import java.awt.EventQueue;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import java.awt.Color;
+import javax.swing.JLabel;
+import java.awt.Font;
+import java.awt.TextArea;
+import javax.swing.JButton;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import javax.swing.JTextField;
+
+public class ManagerRetrieveOrdersBasedOnDate extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+	private JTextField textField;
+
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					ManagerRetrieveOrdersBasedOnDate frame = new ManagerRetrieveOrdersBasedOnDate();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	/**
+	 * Create the frame.
+	 */
+	public ManagerRetrieveOrdersBasedOnDate() {
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setBounds(200, 200, 1200, 700);
+		contentPane = new JPanel();
+		contentPane.setBackground(new Color(159, 42, 35));
+		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+		setContentPane(contentPane);
+		contentPane.setLayout(null);
+		
+		JLabel lblRetrie = new JLabel("Find All Orders for a Specific Date");
+		lblRetrie.setBounds(241, 57, 712, 53);
+		lblRetrie.setFont(new Font("Tahoma", Font.BOLD, 40));
+		lblRetrie.setForeground(new Color(255, 255, 128));
+		contentPane.add(lblRetrie);
+		
+		JButton btnNewButton = new JButton("Search");
+		btnNewButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+			}
+		});
+		btnNewButton.setForeground(new Color(159, 42, 35));
+		btnNewButton.setFont(new Font("Tahoma", Font.BOLD, 22));
+		btnNewButton.setBounds(458, 409, 204, 53);
+		contentPane.add(btnNewButton);
+		
+		JLabel lblNewLabel = new JLabel("Enter Date:");
+		lblNewLabel.setForeground(new Color(255, 255, 255));
+		lblNewLabel.setFont(new Font("Tahoma", Font.BOLD, 36));
+		lblNewLabel.setBounds(461, 254, 232, 48);
+		contentPane.add(lblNewLabel);
+		
+		textField = new JTextField();
+		textField.setBounds(299, 327, 551, 53);
+		contentPane.add(textField);
+		textField.setColumns(10);
+		
+		JButton btnNewButton_1 = new JButton("Back");
+		btnNewButton_1.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				MangerView frame = new MangerView();
+				frame.setVisible(true);
+				dispose();
+			}
+		});
+		btnNewButton_1.setFont(new Font("Lucida Grande", Font.BOLD, 24));
+		btnNewButton_1.setBounds(1002, 595, 148, 48);
+		contentPane.add(btnNewButton_1);
+	}
+}

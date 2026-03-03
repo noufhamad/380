@@ -1,0 +1,210 @@
+package GUI;
+
+
+import java.awt.Color;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.event.ActionListener;
+
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import java.awt.event.ActionEvent;
+
+public class Insert extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					Insert frame = new Insert();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	/**
+	 * Create the frame.
+	 */
+	public Insert() {
+	     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	        setBounds(100, 100, 1200, 700);
+	        contentPane = new JPanel();
+	        contentPane.setBackground(new Color(159, 42, 35));
+	        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+	        setContentPane(contentPane);
+	        contentPane.setLayout(null);
+
+	        // Title label
+	        JLabel lblNewLabel = new JLabel("Adding order");
+	        lblNewLabel.setBounds(448, 36, 273, 49);
+	        lblNewLabel.setForeground(new Color(255, 204, 0));
+	        lblNewLabel.setFont(new Font("Dialog", Font.BOLD, 40));
+	        contentPane.add(lblNewLabel);
+
+	        // Order Type label
+	        JLabel lblOrderType = new JLabel("Order Type:");
+	        lblOrderType.setBounds(254, 178, 265, 33);
+	        lblOrderType.setForeground(new Color(255, 255, 255));
+	        lblOrderType.setFont(new Font("Dialog", Font.PLAIN, 35));
+	        contentPane.add(lblOrderType);
+
+	        // Party Room radio button
+	        JRadioButton rdbtnPartyRoom = new JRadioButton("Party Room ");
+	        rdbtnPartyRoom.setBounds(518, 174, 203, 33);
+	        rdbtnPartyRoom.setForeground(new Color(255, 255, 255));
+	        rdbtnPartyRoom.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 24));
+	        contentPane.add(rdbtnPartyRoom);
+
+	        // Food Truck radio button
+	        JRadioButton rdbtnFoodTruck = new JRadioButton("Food Truck ");
+	        rdbtnFoodTruck.setBounds(728, 175, 201, 33);
+	        rdbtnFoodTruck.setForeground(new Color(255, 255, 255));
+	        rdbtnFoodTruck.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 24));
+	        contentPane.add(rdbtnFoodTruck);
+
+	        // ButtonGroup for radio buttons
+	        ButtonGroup group = new ButtonGroup();
+	        group.add(rdbtnPartyRoom);
+	        group.add(rdbtnFoodTruck);
+
+	        // Package Type label and ComboBox
+	        JLabel lblPackageType = new JLabel("Package Type:");
+	        lblPackageType.setBounds(254, 240, 247, 41);
+	        lblPackageType.setForeground(new Color(255, 255, 255));
+	        lblPackageType.setFont(new Font("Dialog", Font.PLAIN, 35));
+	        contentPane.add(lblPackageType);
+
+	        JComboBox<String> comboBox = new JComboBox<>();
+	        comboBox.setBounds(513, 240, 295, 33);
+	        contentPane.add(comboBox);
+
+	        // Define package options as arrays
+	        String[] partyRoomPackages = {
+	            "1-Special Package", "2-Birthday Package", "3-Celebration Package", "4-Elegant Evening Package"
+	        };
+	        String[] foodTruckPackages = {
+	            "1-Street Feast Package", "2-Foodie Fiesta Package", "3-Signature Street Package", "4-Bite & Sip Package"
+	        };
+
+	        // Method to update comboBox items based on selected radio button
+	        ActionListener updateComboBox = e -> {
+	            comboBox.removeAllItems(); // Clear comboBox before adding new items
+	            if (rdbtnPartyRoom.isSelected()) {
+	                for (String item : partyRoomPackages) {
+	                    comboBox.addItem(item);
+	                }
+	            } else if (rdbtnFoodTruck.isSelected()) {
+	                for (String item : foodTruckPackages) {
+	                    comboBox.addItem(item);
+	                }
+	            }
+	        };
+
+	        // Attach listeners to radio buttons
+	        rdbtnPartyRoom.addActionListener(updateComboBox);
+	        rdbtnFoodTruck.addActionListener(updateComboBox);
+
+	        // Price label and text field
+	        JLabel lblPrice = new JLabel("Price:");
+	        lblPrice.setBounds(254, 311, 178, 33);
+	        lblPrice.setForeground(new Color(255, 255, 255));
+	        lblPrice.setFont(new Font("Dialog", Font.PLAIN, 35));
+	        contentPane.add(lblPrice);
+
+	        JTextField txtPrice = new JTextField();
+	        txtPrice.setBounds(513, 304, 295, 41);
+	        contentPane.add(txtPrice);
+	        txtPrice.setColumns(10);
+
+	        // Date label and text field
+	        JLabel lblDate = new JLabel("Date:");
+	        lblDate.setBounds(254, 373, 178, 33);
+	        lblDate.setForeground(new Color(255, 255, 255));
+	        lblDate.setFont(new Font("Dialog", Font.PLAIN, 35));
+	        contentPane.add(lblDate);
+
+	        JTextField txtDate = new JTextField("dd-mm-yyyy");
+	        txtDate.setBounds(512, 374, 305, 41);
+	        contentPane.add(txtDate);
+	        txtDate.setColumns(10);
+
+	        // Status label
+	        JLabel lblStatus = new JLabel("Status:");
+	        lblStatus.setBounds(254, 432, 178, 33);
+	        lblStatus.setForeground(new Color(255, 255, 255));
+	        lblStatus.setFont(new Font("Dialog", Font.PLAIN, 35));
+	        contentPane.add(lblStatus);
+
+	        // Confirmed radio button
+	        JRadioButton rdbtnConfirmed = new JRadioButton("Confirmed");
+	        rdbtnConfirmed.setBounds(520, 435, 201, 33);
+	        rdbtnConfirmed.setForeground(new Color(255, 255, 255));
+	        rdbtnConfirmed.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 24));
+	        contentPane.add(rdbtnConfirmed);
+
+	        // Not Confirmed radio button
+	        JRadioButton rdbtnNotConfirmed = new JRadioButton("Not Confirmed");
+	        rdbtnNotConfirmed.setBounds(731, 432, 236, 33);
+	        rdbtnNotConfirmed.setForeground(new Color(255, 255, 255));
+	        rdbtnNotConfirmed.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 24));
+	        contentPane.add(rdbtnNotConfirmed);
+
+	        // ButtonGroup for status radio buttons
+	        ButtonGroup statusGroup = new ButtonGroup();
+	        statusGroup.add(rdbtnConfirmed);
+	        statusGroup.add(rdbtnNotConfirmed);
+
+	        // Confirm Order button
+	        JButton btnConfirmOrder = new JButton("Confirm Order");
+	        btnConfirmOrder.setBounds(468, 504, 277, 60);
+	        btnConfirmOrder.setForeground(new Color(159, 42, 35));
+	        btnConfirmOrder.setFont(new Font("Bodoni MT", Font.BOLD, 20));
+	        contentPane.add(btnConfirmOrder);
+	           
+            JButton btnNewButton = new JButton("Back");
+            btnNewButton.addActionListener(new ActionListener() {
+            	public void actionPerformed(ActionEvent e) {
+					MangerView frame = new MangerView();
+					frame.setVisible(true);
+					dispose();
+            	}
+            });
+            btnNewButton.setBackground(new Color(255, 255, 255));
+            btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 24));
+            btnNewButton.setBounds(51, 596, 132, 49);
+            contentPane.add(btnNewButton);
+	        // ActionListener for Confirm Order button
+	        btnConfirmOrder.addActionListener(e -> {
+	            String orderType = rdbtnPartyRoom.isSelected() ? "Party Room" : "Food Truck";
+	            String packageType = (String) comboBox.getSelectedItem();
+	            String price = txtPrice.getText();
+	            String date = txtDate.getText();
+	            String status = rdbtnConfirmed.isSelected() ? "Confirmed" : "Not Confirmed";
+
+	            // Display confirmation or handle order details
+	            JOptionPane.showMessageDialog(contentPane,
+	                "Order confirmed!\nType: " + orderType + "\nPackage: " + packageType + 
+	                "\nPrice: " + price + "\nDate: " + date + "\nStatus: " + status,
+	                "Order Confirmation",
+	                JOptionPane.INFORMATION_MESSAGE);
+	            dispose();
+		});
+	}
+}

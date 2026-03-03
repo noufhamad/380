@@ -1,0 +1,141 @@
+package DataBaseProjectM;
+
+import java.awt.Color;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+
+public class retrieveCorder extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTextField textField;
+    private JTable table;
+    private DefaultTableModel tableModel;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    retrieveCorder frame = new retrieveCorder();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public retrieveCorder() {
+    	setTitle("Customer History");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("Retrieving a Customer Order History");
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setFont(new Font("Dialog", Font.BOLD, 30));
+        lblNewLabel.setBounds(299, 24, 629, 50);
+        contentPane.add(lblNewLabel);
+
+        JLabel lblNewLabel_1 = new JLabel("Customer ID");
+        lblNewLabel_1.setFont(new Font("Dialog", Font.BOLD, 25));
+        lblNewLabel_1.setForeground(Color.WHITE);
+        lblNewLabel_1.setBounds(484, 125, 193, 54);
+        contentPane.add(lblNewLabel_1);
+
+        textField = new JTextField();
+        textField.setColumns(10);
+        textField.setBounds(389, 185, 372, 35);
+        contentPane.add(textField);
+
+        JButton btnSearch = new JButton("Search");
+        btnSearch.setFont(new Font("Tahoma", Font.BOLD, 18));
+        btnSearch.setForeground(new Color(0, 0, 0));
+        btnSearch.setBounds(502, 244, 161, 56);
+        btnSearch.addActionListener(e -> searchOrders());
+        contentPane.add(btnSearch);
+
+        JButton btnBack = new JButton("Back");
+        btnBack.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnBack.setBounds(62, 596, 121, 43);
+        btnBack.addActionListener(e -> {
+            MangerView frame = new MangerView();
+            frame.setVisible(true);
+            dispose();
+        });
+        contentPane.add(btnBack);
+
+        // إعداد الجدول ونموذج البيانات
+        tableModel = new DefaultTableModel();
+        table = new JTable(tableModel);
+        table.setBounds(231, 337, 697, 167);
+        contentPane.add(table);
+    }
+
+    private void searchOrders() {
+        String customerId = textField.getText().trim();
+        if (customerId.isEmpty()) {
+            JOptionPane.showMessageDialog(contentPane, "Please enter a Customer ID.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            String url = "jdbc:mysql://localhost:3306/databaseMAC";
+            String dbUsername = "root";
+            String dbPassword = "12345qweASD";
+
+            Connection conn = DriverManager.getConnection(url, dbUsername, dbPassword);
+            String query = "SELECT * FROM ORDERS WHERE C_ID = ?";
+            PreparedStatement pstmt = conn.prepareStatement(query);
+            pstmt.setString(1, customerId);
+            ResultSet rs = pstmt.executeQuery();
+
+            ResultSetMetaData metaData = rs.getMetaData();
+            int columnCount = metaData.getColumnCount();
+
+            tableModel.setRowCount(0);
+            tableModel.setColumnCount(0);
+
+            for (int i = 1; i <= columnCount; i++) {
+                tableModel.addColumn(metaData.getColumnName(i));
+            }
+
+            while (rs.next()) {
+                Object[] row = new Object[columnCount];
+                for (int i = 1; i <= columnCount; i++) {
+                    row[i - 1] = rs.getObject(i);
+                }
+                tableModel.addRow(row);
+            }
+
+            if (tableModel.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(contentPane, "No orders found for this Customer ID.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            }
+
+            conn.close();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error occurred.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

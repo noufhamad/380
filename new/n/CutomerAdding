@@ -1,0 +1,271 @@
+package DataBaseProject;
+import java.awt.*;
+import javax.swing.*;
+import java.awt.event.*;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
+public class CutomerAdding extends JFrame {
+
+    private JPanel contentPane;
+    private Map<String, Integer> burgerQuantities = new HashMap<>();
+    private final Integer[] branches = {1, 2, 3, 4, 5}; // الفروع كأعداد صحيحة
+
+    public CutomerAdding(int customerId) {
+        setTitle("Place Order");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        initializeBurgerQuantities();
+
+        JLabel lblNewLabel = new JLabel("Place Your Order");
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 30));
+        lblNewLabel.setBounds(440, 43, 300, 49);
+        lblNewLabel.setForeground(Color.ORANGE);
+        contentPane.add(lblNewLabel);
+
+        JLabel lblOrderType = new JLabel("Select Order Type:");
+        lblOrderType.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblOrderType.setBounds(316, 169, 242, 33);
+        lblOrderType.setForeground(Color.WHITE);
+        contentPane.add(lblOrderType);
+
+        JRadioButton rdbtnPartyRoom = new JRadioButton("Party Room");
+        rdbtnPartyRoom.setForeground(Color.WHITE);
+        rdbtnPartyRoom.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        rdbtnPartyRoom.setBounds(570, 170, 170, 33);
+        contentPane.add(rdbtnPartyRoom);
+
+        JRadioButton rdbtnFoodTruck = new JRadioButton("Food Truck");
+        rdbtnFoodTruck.setForeground(Color.WHITE);
+        rdbtnFoodTruck.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        rdbtnFoodTruck.setBounds(752, 170, 170, 33);
+        contentPane.add(rdbtnFoodTruck);
+
+        ButtonGroup group = new ButtonGroup();
+        group.add(rdbtnPartyRoom);
+        group.add(rdbtnFoodTruck);
+
+        JLabel lblPackageType = new JLabel("Select Package Type:");
+        lblPackageType.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblPackageType.setBounds(316, 239, 270, 33);
+        lblPackageType.setForeground(Color.WHITE);
+        contentPane.add(lblPackageType);
+
+        JComboBox<String> comboBox = new JComboBox<>();
+        comboBox.setBounds(598, 238, 220, 33);
+        contentPane.add(comboBox);
+
+        String[] partyRoomPackages = {
+            "Special Package", "Birthday Package", "Celebration Package", "Elegant Evening Package"
+        };
+        String[] foodTruckPackages = {
+            "Street Feast Package", "Foodie Fiesta Package", "Signature Street Package", "Bite & Sip Package"
+        };
+
+        JLabel lblPrice = new JLabel("Price:");
+        lblPrice.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblPrice.setBounds(316, 309, 178, 33);
+        lblPrice.setForeground(Color.WHITE);
+        contentPane.add(lblPrice);
+
+        JTextField txtPrice = new JTextField();
+        txtPrice.setBounds(613, 307, 194, 33);
+        txtPrice.setEditable(false);
+        contentPane.add(txtPrice);
+
+        ActionListener updateComboBox = e -> {
+            comboBox.removeAllItems();
+            txtPrice.setText("");
+            if (rdbtnPartyRoom.isSelected()) {
+                for (String item : partyRoomPackages) {
+                    comboBox.addItem(item);
+                }
+            } else if (rdbtnFoodTruck.isSelected()) {
+                for (String item : foodTruckPackages) {
+                    comboBox.addItem(item);
+                }
+            }
+        };
+
+        rdbtnPartyRoom.addActionListener(updateComboBox);
+        rdbtnFoodTruck.addActionListener(updateComboBox);
+
+        comboBox.addActionListener(e -> {
+            String selectedPackage = (String) comboBox.getSelectedItem();
+            txtPrice.setText(getPackagePrice(selectedPackage) + " SR");
+        });
+
+        JLabel lblOrderDate = new JLabel("Order Date:");
+        lblOrderDate.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblOrderDate.setBounds(316, 379, 178, 33);
+        lblOrderDate.setForeground(Color.WHITE);
+        contentPane.add(lblOrderDate);
+
+        LocalDate currentOrderDate = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        String formattedOrderDate = currentOrderDate.format(formatter);
+
+        JTextField txtOrderDate = new JTextField(formattedOrderDate);
+        txtOrderDate.setBounds(613, 383, 194, 33);
+        contentPane.add(txtOrderDate);
+        txtOrderDate.setEditable(false);
+
+        JLabel lblDate = new JLabel("Event Date:");
+        lblDate.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblDate.setBounds(316, 449, 178, 33);
+        lblDate.setForeground(Color.WHITE);
+        contentPane.add(lblDate);
+
+        JTextField txtDate = new JTextField("dd-mm-yyyy");
+        txtDate.setBounds(613, 453, 194, 33);
+        contentPane.add(txtDate);
+
+        JLabel lblBranch = new JLabel("Select Branch:");
+        lblBranch.setForeground(Color.WHITE);
+        lblBranch.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblBranch.setBounds(316, 511, 178, 33);
+        contentPane.add(lblBranch);
+
+        JComboBox<Integer> branchComboBox = new JComboBox<>(branches);
+        branchComboBox.setBounds(598, 513, 220, 33);
+        branchComboBox.setEnabled(false);
+        contentPane.add(branchComboBox);
+
+        rdbtnPartyRoom.addActionListener(e -> branchComboBox.setEnabled(true));
+        rdbtnFoodTruck.addActionListener(e -> branchComboBox.setEnabled(false));
+
+        JButton btnConfirmOrder = new JButton("Confirm Order");
+        btnConfirmOrder.setForeground(Color.ORANGE);
+        btnConfirmOrder.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        btnConfirmOrder.setBounds(475, 546, 203, 49);
+        contentPane.add(btnConfirmOrder);
+
+        btnConfirmOrder.addActionListener(e -> {
+            String orderType = rdbtnPartyRoom.isSelected() ? "Party Room" : "Food Truck";
+            String packageType = (String) comboBox.getSelectedItem();
+            String price = txtPrice.getText();
+            String date = txtDate.getText();
+            Integer selectedBranch = branchComboBox.isEnabled() ? (Integer) branchComboBox.getSelectedItem() : null;
+
+            saveOrderToDatabase(customerId, orderType, packageType, formattedOrderDate, date, selectedBranch);
+
+            JOptionPane.showMessageDialog(contentPane,
+                    "Order confirmed!\nOrder Date: " + formattedOrderDate +
+                    "\nType: " + orderType +
+                    "\nPackage: " + packageType +
+                    "\nPrice: " + price +
+                    "\nEvent Date: " + date +
+                    (selectedBranch != null ? "\nBranch: " + selectedBranch : ""),
+                    "Order Confirmation", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        });
+    }
+
+    private void initializeBurgerQuantities() {
+        burgerQuantities.put("Special Package", 10);
+        burgerQuantities.put("Birthday Package", 20);
+        burgerQuantities.put("Celebration Package", 30);
+        burgerQuantities.put("Elegant Evening Package", 40);
+        burgerQuantities.put("Street Feast Package", 15);
+        burgerQuantities.put("Foodie Fiesta Package", 25);
+        burgerQuantities.put("Signature Street Package", 35);
+        burgerQuantities.put("Bite & Sip Package", 45);
+    }
+
+    private String getPackagePrice(String packageType) {
+        switch (packageType) {
+            case "Special Package":
+                return "100";
+            case "Birthday Package":
+                return "120";
+            case "Celebration Package":
+                return "150";
+            case "Elegant Evening Package":
+                return "200";
+            case "Street Feast Package":
+                return "130";
+            case "Foodie Fiesta Package":
+                return "160";
+            case "Signature Street Package":
+                return "180";
+            case "Bite & Sip Package":
+                return "190";
+            default:
+                return "0";
+        }
+    }
+
+    private void saveOrderToDatabase(int customerId, String orderType, String packageType, String orderDate, String eventDate, Integer branch) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+
+            String checkCustomerQuery = "SELECT COUNT(*) FROM CUSTOMER WHERE Customer_Id = ?";
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkCustomerQuery)) {
+                checkStmt.setInt(1, customerId);
+                ResultSet rs = checkStmt.executeQuery();
+                rs.next();
+                if (rs.getInt(1) == 0) {
+                    JOptionPane.showMessageDialog(contentPane, "Customer ID not found. Please check the customer details.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
+
+            String query;
+            if (orderType.equals("Party Room")) {
+                query = "INSERT INTO ORDERS (Order_Date, Type_Of_Order, Event_Date,  C_ID) VALUES (?, ?, ?, ?)";
+            } else {
+                query = "INSERT INTO ORDERS (Order_Date, Type_Of_Order, Event_Date, C_ID) VALUES (?, ?, ?, ?)";
+            }
+
+            try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                stmt.setString(1, orderDate);
+                stmt.setString(2, orderType);
+                stmt.setString(3, eventDate);
+                if (orderType.equals("Party Room")) {
+               
+                    stmt.setInt(4, customerId);
+                } else {
+                    stmt.setInt(5, customerId);
+                }
+                stmt.executeUpdate();
+            }
+
+            String targetTable = orderType.equals("Party Room") ? "PARTY_ROOM" : "FOOD_TRUCK";
+
+            int burgerQuantity = burgerQuantities.getOrDefault(packageType, 0);
+
+            String insertPackageQuery;
+            if (orderType.equals("Party Room")) {
+                insertPackageQuery = "INSERT INTO " + targetTable + " (Price, Food_Quantity, Branch_Num) VALUES (?, ?, ?)";
+            } else {
+                insertPackageQuery = "INSERT INTO " + targetTable + " (Price, Food_Quantity) VALUES (?, ?)";
+            }
+
+            try (PreparedStatement packageStmt = conn.prepareStatement(insertPackageQuery)) {
+                packageStmt.setString(1, getPackagePrice(packageType));
+                packageStmt.setInt(2, burgerQuantity);
+                if (orderType.equals("Party Room")) {
+                    packageStmt.setInt(3, branch);
+                }
+                packageStmt.executeUpdate();
+            }
+
+            JOptionPane.showMessageDialog(contentPane, "Order and package details added successfully!");
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

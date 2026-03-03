@@ -1,0 +1,126 @@
+package DataBaseProject;
+import java.awt.*;
+import java.sql.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+
+public class CustomerFrame extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JPasswordField passwordField;
+    private JTextField textField;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    CustomerFrame frame = new CustomerFrame();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public CustomerFrame() {
+    	setTitle("McDonalds");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("Welcome to McDonalds");
+        lblNewLabel.setForeground(Color.ORANGE);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel.setBounds(160, 37, 422, 38);
+        contentPane.add(lblNewLabel);
+
+        JLabel lblNewLabel_1 = new JLabel("User ID");
+        lblNewLabel_1.setForeground(new Color(255, 255, 255));
+        lblNewLabel_1.setFont(new Font("Bangla MN", Font.PLAIN, 26));
+        lblNewLabel_1.setBounds(147, 145, 161, 38);
+        contentPane.add(lblNewLabel_1);
+
+        JLabel lblNewLabel_2 = new JLabel("You don't have an account?");
+        lblNewLabel_2.setForeground(new Color(255, 204, 0));
+        lblNewLabel_2.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        lblNewLabel_2.setBounds(135, 528, 300, 29);
+        contentPane.add(lblNewLabel_2);
+
+        JButton btnNewButton = new JButton("LOG IN");
+        btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+        btnNewButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String userId = textField.getText();
+                String password = new String(passwordField.getPassword());
+
+                String url = "jdbc:mysql://localhost:3306/databaseMAC";
+                String user = "root";
+                String dbPassword = "12345qweASD";
+
+                try (Connection conn = DriverManager.getConnection(url, user, dbPassword)) {
+                    String sql = "SELECT * FROM CUSTOMER WHERE Customer_ID = ? ";
+
+                    try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                        pstmt.setString(1, userId);
+
+                        try (ResultSet rs = pstmt.executeQuery()) {
+                            if (rs.next()) {
+                                JOptionPane.showMessageDialog(contentPane, "Login Successful!");
+                                CustomerView frame1 = new CustomerView(Integer.parseInt(userId));
+                                frame1.setVisible(true);
+                                dispose();
+                            } else {
+                                JOptionPane.showMessageDialog(contentPane, "Invalid User ID or Password", "Login Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        }
+                    }
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(contentPane, "Database connection error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        btnNewButton.setBounds(208, 384, 150, 38);
+        contentPane.add(btnNewButton);
+
+        JButton btnNewButton_1 = new JButton("Press here");
+        btnNewButton_1.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+        btnNewButton_1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                CustomerFrame2 frame3 = new CustomerFrame2();
+                frame3.setVisible(true);
+               
+            }
+        });
+        btnNewButton_1.setBounds(205, 562, 156, 39);
+        contentPane.add(btnNewButton_1);
+
+        JLabel lblNewLabel_3 = new JLabel("");
+        lblNewLabel_3.setIcon(new ImageIcon("/Users/samar43/Desktop/macImage1 (1).png"));
+        lblNewLabel_3.setBounds(662, 165, 393, 335);
+        contentPane.add(lblNewLabel_3);
+
+        JLabel lblNewLabel_4 = new JLabel("User Password");
+        lblNewLabel_4.setForeground(new Color(255, 255, 255));
+        lblNewLabel_4.setFont(new Font("Bangla MN", Font.PLAIN, 26));
+        lblNewLabel_4.setBounds(145, 278, 209, 29);
+        contentPane.add(lblNewLabel_4);
+
+        passwordField = new JPasswordField();
+        passwordField.setBounds(157, 319, 248, 44);
+        contentPane.add(passwordField);
+
+        textField = new JTextField();
+        textField.setBounds(157, 195, 248, 44);
+        contentPane.add(textField);
+        textField.setColumns(10);
+    }
+}

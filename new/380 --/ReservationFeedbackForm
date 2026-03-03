@@ -1,0 +1,150 @@
+package DataBaseProject;
+
+import java.awt.EventQueue;
+import java.awt.event.ActionListener;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+public class ReservationFeedbackForm extends JFrame {
+
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					ReservationFeedbackForm frame = new ReservationFeedbackForm();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+
+	public ReservationFeedbackForm() {
+	     setTitle("McDonald's Reservation Feedback");
+	        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	        setBounds(100, 100, 1200, 700);
+	        
+	        JPanel contentPane = new JPanel() {
+	            @Override
+	            protected void paintComponent(Graphics g) {
+	                super.paintComponent(g);
+	                // Create a wine red gradient for the background
+	                Graphics2D g2d = (Graphics2D) g;
+	                GradientPaint gradient = new GradientPaint(0, 0, new Color(159, 42, 35), 0, getHeight(), new Color(159, 42, 35));
+	                g2d.setPaint(gradient);
+	                g2d.fillRect(0, 0, getWidth(), getHeight());
+	            }
+	        };
+	        contentPane.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+	        setContentPane(contentPane);
+	        contentPane.setLayout(null);
+
+	        JLabel lblTitle = new JLabel("McDonald's Reservation Feedback");
+	        lblTitle.setFont(new Font("Bangla MN", Font.BOLD, 28));
+	        lblTitle.setBounds(288, 20, 540, 52);
+	        lblTitle.setForeground(Color.ORANGE); // White color for contrast
+	        contentPane.add(lblTitle);
+	        
+	        JLabel lblRating = new JLabel("Rate your booking experience:");
+	        lblRating.setFont(new Font("Bangla MN", Font.PLAIN, 20));
+	        lblRating.setBounds(254, 136, 358, 30);
+	        lblRating.setForeground(Color.WHITE);
+	        contentPane.add(lblRating);
+	        
+	        JRadioButton rdbtnExcellent = new JRadioButton("Excellent");
+	        rdbtnExcellent.setFont(new Font("Bangla MN", Font.PLAIN, 16));
+	        rdbtnExcellent.setBounds(254, 178, 120, 28);
+	        rdbtnExcellent.setForeground(Color.WHITE);
+	        rdbtnExcellent.setBackground(new Color(255, 0, 0)); 
+	        contentPane.add(rdbtnExcellent);
+	        
+	        JRadioButton rdbtnGood = new JRadioButton("Good");
+	        rdbtnGood.setFont(new Font("Bangla MN", Font.PLAIN, 16));
+	        rdbtnGood.setBounds(384, 177, 120, 30);
+	        rdbtnGood.setForeground(Color.WHITE);
+	        rdbtnGood.setBackground(new Color(255, 0, 0));
+	        contentPane.add(rdbtnGood);
+	        
+	        JRadioButton rdbtnAverage = new JRadioButton("Average");
+	        rdbtnAverage.setFont(new Font("Bangla MN", Font.PLAIN, 16));
+	        rdbtnAverage.setBounds(514, 176, 120, 30);
+	        rdbtnAverage.setForeground(Color.WHITE);
+	        rdbtnAverage.setBackground(new Color(255, 0, 0));
+	        contentPane.add(rdbtnAverage);
+	        
+	        JRadioButton rdbtnPoor = new JRadioButton("Poor");
+	        rdbtnPoor.setFont(new Font("Bangla MN", Font.PLAIN, 16));
+	        rdbtnPoor.setBounds(644, 176, 120, 30);
+	        rdbtnPoor.setForeground(Color.WHITE);
+	        rdbtnPoor.setBackground(new Color(255, 0, 0));
+	        contentPane.add(rdbtnPoor);
+	        
+	        ButtonGroup ratingGroup = new ButtonGroup();
+	        ratingGroup.add(rdbtnExcellent);
+	        ratingGroup.add(rdbtnGood);
+	        ratingGroup.add(rdbtnAverage);
+	        ratingGroup.add(rdbtnPoor);
+	        
+	        JLabel lblComments = new JLabel("Additional Comments:");
+	        lblComments.setFont(new Font("Bangla MN", Font.BOLD, 20));
+	        lblComments.setBounds(254, 266, 250, 30);
+	        lblComments.setForeground(Color.WHITE);
+	        contentPane.add(lblComments);
+	        
+	        JButton btnSubmit = new JButton("Submit Feedback");
+	        btnSubmit.setFont(new Font("Arial", Font.BOLD, 20));
+	        btnSubmit.setBounds(459, 499, 232, 44);
+	        btnSubmit.setBackground(new Color(255, 70, 70)); 
+	        btnSubmit.setForeground(Color.ORANGE); 
+	        btnSubmit.setBorderPainted(false); 
+	        btnSubmit.setFocusPainted(false); 
+	        contentPane.add(btnSubmit);
+	        
+	        JTextArea textArea = new JTextArea();
+	        textArea.setBounds(276, 319, 606, 123);
+	        contentPane.add(textArea);
+	        
+	        btnSubmit.addActionListener(new ActionListener() {
+	            public void actionPerformed(ActionEvent e) {
+	                String rating = "";
+	                if (rdbtnExcellent.isSelected()) {
+	                    rating = "Excellent";
+	                } else if (rdbtnGood.isSelected()) {
+	                    rating = "Good";
+	                } else if (rdbtnAverage.isSelected()) {
+	                    rating = "Average";
+	                } else if (rdbtnPoor.isSelected()) {
+	                    rating = "Poor";
+	                }
+	                
+	                String comments = textArea.getText();
+	                
+	                JOptionPane.showMessageDialog(contentPane, 
+	                        "Thank you for your feedback!\n" +
+	                        "Rating: " + rating + "\n" +
+	                        "Comments: " + comments,
+	                        "Feedback Submitted",
+	                        JOptionPane.INFORMATION_MESSAGE);
+	                
+
+	                
+	                ratingGroup.clearSelection();
+	                textArea.setText("");
+                dispose();
+                System.exit(0);
+            }
+        });
+    }
+}

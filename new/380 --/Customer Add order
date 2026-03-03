@@ -1,0 +1,207 @@
+package DataBaseProject;
+import java.awt.*;
+import javax.swing.*;
+import java.awt.event.*;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
+public class CutomerAdding extends JFrame {
+
+    private JPanel contentPane;
+    private JTextField textFieldOrderType;
+    private JTextField textFieldOrderDate;
+    private JTextField textFieldEventDate;
+    private JTextField textFieldStatus;
+
+    public CutomerAdding(int customerId) {
+  
+        setTitle("Customer Order Form");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700); // Adjusted frame size
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+        
+
+        JLabel lblNewLabel = new JLabel("Place Your Order");
+        lblNewLabel.setFont(new Font("Dialog", Font.BOLD, 30));
+        lblNewLabel.setBounds(440, 43, 300, 49);
+        lblNewLabel.setForeground(Color.ORANGE);
+        contentPane.add(lblNewLabel);
+
+
+        JLabel lblOrderType = new JLabel("Select Order Type:");
+        lblOrderType.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblOrderType.setBounds(316, 169, 242, 33);
+        lblOrderType.setForeground(Color.WHITE);
+        contentPane.add(lblOrderType);
+
+        JRadioButton rdbtnPartyRoom = new JRadioButton("Party Room");
+        rdbtnPartyRoom.setForeground(Color.WHITE);
+        rdbtnPartyRoom.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        rdbtnPartyRoom.setBounds(570, 170, 170, 33);
+        contentPane.add(rdbtnPartyRoom);
+
+        JRadioButton rdbtnFoodTruck = new JRadioButton("Food Truck");
+        rdbtnFoodTruck.setForeground(Color.WHITE);
+        rdbtnFoodTruck.setFont(new Font("Bangla MN", Font.BOLD | Font.ITALIC, 20));
+        rdbtnFoodTruck.setBounds(752, 170, 170, 33);
+        contentPane.add(rdbtnFoodTruck);
+
+        ButtonGroup group = new ButtonGroup();
+        group.add(rdbtnPartyRoom);
+        group.add(rdbtnFoodTruck);
+
+
+        JLabel lblPackageType = new JLabel("Select Package Type:");
+        lblPackageType.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblPackageType.setBounds(316, 239, 270, 33);
+        lblPackageType.setForeground(Color.WHITE);
+        contentPane.add(lblPackageType);
+
+        JComboBox<String> comboBox = new JComboBox<>();
+        comboBox.setBounds(598, 238, 220, 33);
+        contentPane.add(comboBox);
+
+
+        Map<String, String> packagePrices = new HashMap<>();
+        packagePrices.put("Special Package", "100");
+        packagePrices.put("Birthday Package", "120");
+        packagePrices.put("Celebration Package", "150");
+        packagePrices.put("Elegant Evening Package", "200");
+        packagePrices.put("Street Feast Package", "130");
+        packagePrices.put("Foodie Fiesta Package", "160");
+        packagePrices.put("Signature Street Package", "180");
+        packagePrices.put("Bite & Sip Package", "190");
+
+        String[] partyRoomPackages = {
+            "Special Package", "Birthday Package", "Celebration Package", "Elegant Evening Package"
+        };
+        String[] foodTruckPackages = {
+            "Street Feast Package", "Foodie Fiesta Package", "Signature Street Package", "Bite & Sip Package"
+        };
+
+        JLabel lblPrice = new JLabel("Price:");
+        lblPrice.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblPrice.setBounds(316, 309, 178, 33);
+        lblPrice.setForeground(Color.WHITE);
+        contentPane.add(lblPrice);
+
+        JTextField txtPrice = new JTextField();
+        txtPrice.setBounds(613, 307, 194, 33);
+        txtPrice.setEditable(false);
+        contentPane.add(txtPrice);
+
+
+        ActionListener updateComboBox = e -> {
+            comboBox.removeAllItems();
+            txtPrice.setText("");
+            if (rdbtnPartyRoom.isSelected()) {
+                for (String item : partyRoomPackages) {
+                    comboBox.addItem(item);
+                }
+            } else if (rdbtnFoodTruck.isSelected()) {
+                for (String item : foodTruckPackages) {
+                    comboBox.addItem(item);
+                }
+            }
+        };
+
+        rdbtnPartyRoom.addActionListener(updateComboBox);
+        rdbtnFoodTruck.addActionListener(updateComboBox);
+
+        comboBox.addActionListener(e -> {
+            String selectedPackage = (String) comboBox.getSelectedItem();
+            if (selectedPackage != null && packagePrices.containsKey(selectedPackage)) {
+                txtPrice.setText(packagePrices.get(selectedPackage) + " SR");
+            } else {
+                txtPrice.setText("");
+            }
+        });
+
+        JLabel lblOrderDate = new JLabel("Order Date:");
+        lblOrderDate.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblOrderDate.setBounds(316, 379, 178, 33);
+        lblOrderDate.setForeground(Color.WHITE);
+        contentPane.add(lblOrderDate);
+
+        LocalDate currentOrderDate = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        String formattedOrderDate = currentOrderDate.format(formatter);
+
+        JTextField txtOrderDate = new JTextField(formattedOrderDate);
+        txtOrderDate.setBounds(613, 383, 194, 33);
+        contentPane.add(txtOrderDate);
+        txtOrderDate.setEditable(false);
+
+        JLabel lblDate = new JLabel("Event Date:");
+        lblDate.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        lblDate.setBounds(316, 449, 178, 33);
+        lblDate.setForeground(Color.WHITE);
+        contentPane.add(lblDate);
+
+        JTextField txtDate = new JTextField("dd-mm-yyyy");
+        txtDate.setBounds(613, 453, 194, 33);
+        contentPane.add(txtDate);
+
+        JButton btnConfirmOrder = new JButton("Confirm Order");
+        btnConfirmOrder.setForeground(Color.ORANGE);
+        btnConfirmOrder.setFont(new Font("Bangla MN", Font.BOLD, 20));
+        btnConfirmOrder.setBounds(475, 546, 203, 49);
+        contentPane.add(btnConfirmOrder);
+
+        btnConfirmOrder.addActionListener(e -> {
+            String orderType = rdbtnPartyRoom.isSelected() ? "Party Room" : "Food Truck";
+            String packageType = (String) comboBox.getSelectedItem();
+            String price = txtPrice.getText();
+            String date = txtDate.getText();
+
+            saveOrderToDatabase(customerId, orderType, packageType, formattedOrderDate, date);
+
+ 
+            JOptionPane.showMessageDialog(contentPane,
+                    "Order confirmed!\nOrder Date: " + formattedOrderDate + "\nType: " + orderType +
+                    "\nPackage: " + packageType + "\nPrice: " + price + "\nEvent Date: " + date ,
+                    "Order Confirmation", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        });
+    }
+
+    private void saveOrderToDatabase(int customerId, String orderType, String packageType, String orderDate, String eventDate) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+     
+            String checkCustomerQuery = "SELECT COUNT(*) FROM CUSTOMER WHERE Customer_Id = ?";
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkCustomerQuery)) {
+                checkStmt.setInt(1, customerId);
+                ResultSet rs = checkStmt.executeQuery();
+                rs.next();
+                if (rs.getInt(1) == 0) {
+                    JOptionPane.showMessageDialog(contentPane, "Customer ID not found. Please check the customer details.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
+
+       
+            String query = "INSERT INTO ORDERS (Order_Date, Type_Of_Order, Event_Date, C_ID) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                stmt.setString(1, orderDate);
+                stmt.setString(2, orderType);
+                stmt.setString(3, eventDate);
+                stmt.setInt(4, customerId); // foreign key
+                stmt.executeUpdate();
+                JOptionPane.showMessageDialog(contentPane, "Order Added Successfully!");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

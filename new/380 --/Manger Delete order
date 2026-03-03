@@ -1,0 +1,181 @@
+package DataBaseProjectM;
+import java.awt.Color;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.sql.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+
+public class MangerDelete extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTextField textField;
+    private JTable table;
+    private DefaultTableModel tableModel;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    MangerDelete frame = new MangerDelete();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+  
+    public MangerDelete() {
+    	setTitle("Cancel Order");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("Cancel Order");
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setBounds(463, 19, 291, 63);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblNewLabel);
+
+        JLabel lblNewLabel_1 = new JLabel("Enter Customer ID :");
+        lblNewLabel_1.setForeground(new Color(255, 255, 255));
+        lblNewLabel_1.setFont(new Font("Bangla MN", Font.BOLD, 30));
+        lblNewLabel_1.setBounds(67, 185, 418, 63);
+        contentPane.add(lblNewLabel_1);
+
+        textField = new JTextField();
+        textField.setBounds(428, 192, 368, 46);
+        contentPane.add(textField);
+        textField.setColumns(10);
+
+        JButton btnSearch = new JButton("Search");
+        btnSearch.setFont(new Font("Bangla MN", Font.PLAIN, 14));
+        btnSearch.setBounds(558, 247, 117, 34);
+        btnSearch.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                searchOrders();
+            }
+        });
+        contentPane.add(btnSearch);
+
+        tableModel = new DefaultTableModel();
+        table = new JTable(tableModel);
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBounds(215, 324, 807, 230);
+        contentPane.add(scrollPane);
+
+        JButton btnDelete = new JButton("Delete");
+        btnDelete.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        btnDelete.setForeground(new Color(159, 42, 35));
+        btnDelete.setBounds(511, 566, 212, 53);
+        btnDelete.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                deleteOrder();
+            }
+        });
+        contentPane.add(btnDelete);
+
+        JButton btnBack = new JButton("Back");
+        btnBack.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        btnBack.setBounds(29, 620, 132, 46);
+        btnBack.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+                MangerView frame = new MangerView();
+                frame.setVisible(true);
+            }
+        });
+        contentPane.add(btnBack);
+    }
+
+    private void searchOrders() {
+        String customerId = textField.getText().trim();
+        if (customerId.isEmpty()) {
+            JOptionPane.showMessageDialog(contentPane, "Please enter a Customer ID.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            String url = "jdbc:mysql://localhost:3306/databaseMAC";
+            String dbUsername = "root";
+            String dbPassword = "12345qweASD";
+
+            Connection conn = DriverManager.getConnection(url, dbUsername, dbPassword);
+            String query = "SELECT * FROM ORDERS WHERE C_ID = ?";
+            PreparedStatement pstmt = conn.prepareStatement(query);
+            pstmt.setString(1, customerId);
+            ResultSet rs = pstmt.executeQuery();
+
+            ResultSetMetaData metaData = rs.getMetaData();
+            int columnCount = metaData.getColumnCount();
+
+            tableModel.setRowCount(0);
+            tableModel.setColumnCount(0);
+
+            for (int i = 1; i <= columnCount; i++) {
+                tableModel.addColumn(metaData.getColumnName(i));
+            }
+
+            while (rs.next()) {
+                Object[] row = new Object[columnCount];
+                for (int i = 1; i <= columnCount; i++) {
+                    row[i - 1] = rs.getObject(i);
+                }
+                tableModel.addRow(row);
+            }
+
+            if (tableModel.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(contentPane, "No orders found for this Customer ID.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            }
+
+            conn.close();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error occurred.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void deleteOrder() {
+        int selectedRow = table.getSelectedRow();
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(contentPane, "Please select an order to delete.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int orderId = (int) tableModel.getValueAt(selectedRow, 0);
+
+        try {
+            String url = "jdbc:mysql://localhost:3306/databaseMAC";
+            String dbUsername = "root";
+            String dbPassword = "12345qweASD";
+
+            Connection conn = DriverManager.getConnection(url, dbUsername, dbPassword);
+            String query = "DELETE FROM ORDERS WHERE Order_Num = ?";
+            PreparedStatement pstmt = conn.prepareStatement(query);
+            pstmt.setInt(1, orderId);
+
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                tableModel.removeRow(selectedRow); 
+                JOptionPane.showMessageDialog(contentPane, "Order deleted successfully.");
+            } else {
+                JOptionPane.showMessageDialog(contentPane, "Failed to delete the order.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+            conn.close();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(contentPane, "Database error occurred.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

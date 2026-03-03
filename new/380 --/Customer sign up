@@ -1,0 +1,176 @@
+package DataBaseProject;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.*;
+import java.sql.*;
+import java.awt.EventQueue;
+
+
+public class CustomerFrame2 extends JFrame {
+
+    private JPanel contentPane;
+    private JTextField textFieldFirstName;
+    private JTextField textFieldLastName;
+    private JTextField textFieldPhone;
+    private JTextField textFieldEmail;
+    private JTextField textFieldPassword;
+    private JTextField textFieldConfirmPassword;
+    private JButton btnSubmit;
+    
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    CustomerFrame2 frame = new CustomerFrame2();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public CustomerFrame2() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblFirstName = new JLabel("First Name:");
+        lblFirstName.setForeground(Color.WHITE);
+        lblFirstName.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblFirstName.setBounds(127, 117, 144, 30);
+        contentPane.add(lblFirstName);
+
+        textFieldFirstName = new JTextField();
+        textFieldFirstName.setBounds(160, 149, 231, 36);
+        contentPane.add(textFieldFirstName);
+        textFieldFirstName.setColumns(10);
+
+        JLabel lblLastName = new JLabel("Last Name:");
+        lblLastName.setForeground(Color.WHITE);
+        lblLastName.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblLastName.setBounds(128, 197, 143, 36);
+        contentPane.add(lblLastName);
+
+        textFieldLastName = new JTextField();
+        textFieldLastName.setColumns(10);
+        textFieldLastName.setBounds(160, 224, 231, 36);
+        contentPane.add(textFieldLastName);
+
+        JLabel lblPhone = new JLabel("Phone:");
+        lblPhone.setForeground(Color.WHITE);
+        lblPhone.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblPhone.setBounds(128, 272, 100, 30);
+        contentPane.add(lblPhone);
+
+        textFieldPhone = new JTextField();
+        textFieldPhone.setColumns(10);
+        textFieldPhone.setBounds(160, 294, 231, 36);
+        contentPane.add(textFieldPhone);
+
+        JLabel lblEmail = new JLabel("Email:");
+        lblEmail.setForeground(Color.WHITE);
+        lblEmail.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblEmail.setBounds(128, 342, 100, 42);
+        contentPane.add(lblEmail);
+
+        textFieldEmail = new JTextField();
+        textFieldEmail.setColumns(10);
+        textFieldEmail.setBounds(160, 379, 231, 36);
+        contentPane.add(textFieldEmail);
+
+        JLabel lblPassword = new JLabel("Password:");
+        lblPassword.setForeground(Color.WHITE);
+        lblPassword.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblPassword.setBounds(128, 427, 143, 30);
+        contentPane.add(lblPassword);
+
+        textFieldPassword = new JTextField();
+        textFieldPassword.setColumns(10);
+        textFieldPassword.setBounds(160, 459, 231, 36);
+        contentPane.add(textFieldPassword);
+
+        JLabel lblConfirmPassword = new JLabel("Confirm Password:");
+        lblConfirmPassword.setForeground(Color.WHITE);
+        lblConfirmPassword.setFont(new Font("Bangla MN", Font.PLAIN, 22));
+        lblConfirmPassword.setBounds(126, 513, 265, 30);
+        contentPane.add(lblConfirmPassword);
+
+        textFieldConfirmPassword = new JTextField();
+        textFieldConfirmPassword.setColumns(10);
+        textFieldConfirmPassword.setBounds(160, 539, 231, 36);
+        contentPane.add(textFieldConfirmPassword);
+
+        btnSubmit = new JButton("Submit");
+        btnSubmit.setForeground(Color.ORANGE);
+        btnSubmit.setFont(new Font("Lucida Grande", Font.PLAIN, 21));
+        btnSubmit.setBounds(170, 587, 206, 42);
+        contentPane.add(btnSubmit);
+        
+        JLabel lblSignUp = new JLabel("Sign Up");
+        lblSignUp.setForeground(Color.ORANGE);
+        lblSignUp.setFont(new Font("Bangla MN", Font.PLAIN, 34));
+        lblSignUp.setBounds(440, 17, 189, 77);
+        contentPane.add(lblSignUp);
+        
+        JLabel lblNewLabel = new JLabel("New label");
+        lblNewLabel.setIcon(new ImageIcon("/Users/samar43/Desktop/IMG_8862-removebg-preview.png"));
+        lblNewLabel.setBounds(703, 89, 437, 488);
+        contentPane.add(lblNewLabel);
+
+        btnSubmit.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String firstName = textFieldFirstName.getText().trim();
+                String lastName = textFieldLastName.getText().trim();
+                String phone = textFieldPhone.getText().trim();
+                String email = textFieldEmail.getText().trim();
+                String password = textFieldPassword.getText().trim();
+                String confirmPassword = textFieldConfirmPassword.getText().trim();
+
+                if (firstName.isEmpty() || lastName.isEmpty() || phone.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                    JOptionPane.showMessageDialog(contentPane, "All fields are required.", "Error", JOptionPane.ERROR_MESSAGE);
+                } else if (!password.equals(confirmPassword)) {
+                    JOptionPane.showMessageDialog(contentPane, "Passwords do not match.", "Error", JOptionPane.ERROR_MESSAGE);
+                } else {
+                    try {
+                        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+                        String dbUsername = "root";
+                        String dbPassword = "12345qweASD";
+
+                        Connection conn = DriverManager.getConnection(url, dbUsername, dbPassword);
+                        String query = "INSERT INTO CUSTOMER (FName, LName, CPhoneNum) VALUES (?, ?, ?)";
+                        PreparedStatement pstmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+                        pstmt.setString(1, firstName);
+                        pstmt.setString(2, lastName);
+                        pstmt.setString(3, phone);
+                    
+
+                        int rowsAffected = pstmt.executeUpdate();
+
+                        if (rowsAffected > 0) {
+                            ResultSet generatedKeys = pstmt.getGeneratedKeys();
+                            if (generatedKeys.next()) {
+                                int customerId = generatedKeys.getInt(1);
+                                JOptionPane.showMessageDialog(contentPane, "Sign Up Successful!");
+                                CustomerView customerView = new CustomerView(customerId); 
+                                customerView.setVisible(true);
+                                dispose(); 
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(contentPane, "Error in registration.", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                        JOptionPane.showMessageDialog(contentPane, "Database connection error.", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }
+        });
+    }
+}

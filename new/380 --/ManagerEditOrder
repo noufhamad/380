@@ -1,0 +1,240 @@
+package DataBaseProjectM;
+
+import java.awt.EventQueue;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import java.awt.Font;
+import java.awt.Color;
+import javax.swing.JTextField;
+import javax.swing.JButton;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import javax.swing.JComboBox;
+import javax.swing.DefaultComboBoxModel;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class ManagerEditOrder extends JFrame {
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JTextField textField;
+    private JTextField textField_2;
+    private JTextField textField_1;
+    private JTextField textField_3;
+    private JTextField textField_4;
+    
+    private JComboBox<String> comboBox;
+    private JComboBox<String> comboBox_1;
+
+    private static final String URL = "jdbc:mysql://localhost:3306/databaseMAC";  
+    private static final String USER = "root"; 
+    private static final String PASSWORD = "12345qweASD"; 
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    ManagerEditOrder frame = new ManagerEditOrder();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public ManagerEditOrder() {
+    	setTitle("Edit Order");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel_1 = new JLabel("Enter Order's Number");
+        lblNewLabel_1.setForeground(new Color(255, 255, 255));
+        lblNewLabel_1.setFont(new Font("Bangla MN", Font.BOLD, 30));
+        lblNewLabel_1.setBounds(50, 108, 417, 42);
+        contentPane.add(lblNewLabel_1);
+
+        JLabel lblNewLabel = new JLabel("Edit Order");
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setBounds(474, 16, 316, 78);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.PLAIN, 38));
+        contentPane.add(lblNewLabel);
+
+        textField = new JTextField();
+        textField.setBounds(474, 105, 247, 46);
+        contentPane.add(textField);
+        textField.setColumns(10);
+
+        JButton btnSearch = new JButton("Search");
+        btnSearch.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        btnSearch.setForeground(new Color(159, 42, 35));
+        btnSearch.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String orderNumber = textField.getText();
+                
+                if (orderNumber.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Please enter the order number!", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+                    String query = "SELECT * FROM ORDERS WHERE Order_Num = ?";
+                    try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                        stmt.setString(1, orderNumber);
+                        ResultSet rs = stmt.executeQuery();
+                        
+                        if (rs.next()) {
+                            textField_1.setText(rs.getString("Order_Num"));
+                            textField_2.setText(rs.getString("Order_Date"));
+                            textField_3.setText(rs.getString("Event_Date"));
+                            textField_4.setText(rs.getString("C_ID"));
+                            comboBox.setSelectedItem(rs.getString("Type_Of_Order"));
+                            comboBox_1.setSelectedItem(rs.getString("Status"));
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Order not found!", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(null, "Database connection error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        btnSearch.setBounds(520, 163, 154, 42);
+        contentPane.add(btnSearch);
+
+        JButton btnNewButton = new JButton("Edit");
+        btnNewButton.setFont(new Font("Bangla MN", Font.BOLD, 22));
+        btnNewButton.setForeground(new Color(159, 42, 35));
+        btnNewButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String orderNumber = textField_1.getText();
+                String orderType = (String) comboBox.getSelectedItem();
+                String orderStatus = (String) comboBox_1.getSelectedItem();
+                String orderDate = textField_2.getText();
+                String eventDate = textField_3.getText();
+                String customerId = textField_4.getText();
+
+                if (orderNumber.isEmpty() || orderType.equals("Choose") || orderStatus.equals("Choose")) {
+                    JOptionPane.showMessageDialog(null, "Please fill in all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+                    String query = "UPDATE ORDERS SET Type_Of_Order = ?, Status = ?, Order_Date = ?, Event_Date = ?, C_ID = ? WHERE Order_Num = ?";
+                    try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                        stmt.setString(1, orderType);
+                        stmt.setString(2, orderStatus);
+                        stmt.setString(3, orderDate);
+                        stmt.setString(4, eventDate);
+                        stmt.setString(5, customerId);
+                        stmt.setString(6, orderNumber);
+
+                        int rowsAffected = stmt.executeUpdate();
+                        if (rowsAffected > 0) {
+                            JOptionPane.showMessageDialog(null, "Order edited successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Order not found!", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(null, "Database connection error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+
+                MangerView frame = new MangerView();
+                frame.setVisible(true);
+                dispose();
+            }
+        });
+        btnNewButton.setBounds(520, 483, 176, 46);
+        contentPane.add(btnNewButton);
+
+        JLabel lblNewLabel_1_1 = new JLabel("Order Date");
+        lblNewLabel_1_1.setForeground(Color.WHITE);
+        lblNewLabel_1_1.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_1_1.setBounds(50, 318, 209, 42);
+        contentPane.add(lblNewLabel_1_1);
+
+        JLabel lblNewLabel_1_1_1 = new JLabel("Order Number");
+        lblNewLabel_1_1_1.setForeground(Color.WHITE);
+        lblNewLabel_1_1_1.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_1_1_1.setBounds(50, 252, 237, 46);
+        contentPane.add(lblNewLabel_1_1_1);
+
+        JLabel lblNewLabel_1_1_2 = new JLabel("Order Status");
+        lblNewLabel_1_1_2.setForeground(Color.WHITE);
+        lblNewLabel_1_1_2.setFont(new Font("Dialog", Font.BOLD, 30));
+        lblNewLabel_1_1_2.setBounds(48, 406, 220, 35);
+        contentPane.add(lblNewLabel_1_1_2);
+
+        textField_2 = new JTextField();
+        textField_2.setColumns(10);
+        textField_2.setBounds(303, 318, 247, 46);
+        contentPane.add(textField_2);
+
+        JLabel lblNewLabel_1_1_1_1 = new JLabel("Order Type :");
+        lblNewLabel_1_1_1_1.setForeground(Color.WHITE);
+        lblNewLabel_1_1_1_1.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_1_1_1_1.setBounds(603, 246, 228, 44);
+        contentPane.add(lblNewLabel_1_1_1_1);
+
+        JLabel lblNewLabel_1_1_3 = new JLabel("Event Date :");
+        lblNewLabel_1_1_3.setForeground(Color.WHITE);
+        lblNewLabel_1_1_3.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_1_1_3.setBounds(603, 321, 209, 36);
+        contentPane.add(lblNewLabel_1_1_3);
+
+        JLabel lblNewLabel_1_1_2_1 = new JLabel("Customer ID :");
+        lblNewLabel_1_1_2_1.setForeground(Color.WHITE);
+        lblNewLabel_1_1_2_1.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_1_1_2_1.setBounds(603, 410, 229, 40);
+        contentPane.add(lblNewLabel_1_1_2_1);
+
+        comboBox = new JComboBox<>();
+        comboBox.setModel(new DefaultComboBoxModel<>(new String[] {"Choose", "Food Truck", "Party Room"}));
+        comboBox.setBounds(866, 254, 253, 39);
+        contentPane.add(comboBox);
+
+        comboBox_1 = new JComboBox<>();
+        comboBox_1.setModel(new DefaultComboBoxModel<>(new String[] {"Choose", "Confirmed", "Waiting for payment"}));
+        comboBox_1.setBounds(301, 410, 253, 35);
+        contentPane.add(comboBox_1);
+
+        textField_1 = new JTextField();
+        textField_1.setColumns(10);
+        textField_1.setBounds(303, 251, 247, 46);
+        contentPane.add(textField_1);
+
+        textField_3 = new JTextField();
+        textField_3.setColumns(10);
+        textField_3.setBounds(866, 316, 245, 45);
+        contentPane.add(textField_3);
+
+        textField_4 = new JTextField();
+        textField_4.setColumns(10);
+        textField_4.setBounds(866, 405, 244, 48);
+        contentPane.add(textField_4);
+
+        JButton btnBack = new JButton("Back");
+        btnBack.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnBack.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+                MangerView frame = new MangerView();
+                frame.setVisible(true);
+            }
+        });
+        btnBack.setBounds(67, 592, 138, 41);
+        contentPane.add(btnBack);
+    }
+}

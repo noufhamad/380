@@ -1,0 +1,131 @@
+package GUI;
+
+import java.awt.EventQueue;
+import java.awt.Point;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.JLabel;
+import java.awt.Font;
+import javax.swing.JTextField;
+import java.awt.Color;
+import javax.swing.JPasswordField;
+import javax.swing.ImageIcon;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+
+public class mangerSignin extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private Point initialClick;
+    private JTextField textField;
+    private JPasswordField passwordField;
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    mangerSignin frame = new mangerSignin();
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public mangerSignin() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setForeground(new Color(0, 0, 0));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        contentPane.setLayout(null); // Manual positioning for buttons
+        setContentPane(contentPane);
+        
+        JLabel lblNewLabel_1 = new JLabel("Manger ID");
+        lblNewLabel_1.setForeground(Color.WHITE);
+        lblNewLabel_1.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        lblNewLabel_1.setBounds(310, 151, 180, 38);
+        contentPane.add(lblNewLabel_1);
+        
+        textField = new JTextField();
+        textField.setColumns(10);
+        textField.setBounds(238, 201, 321, 38);
+        contentPane.add(textField);
+        
+        JLabel lblNewLabel_4 = new JLabel("Mager Password");
+        lblNewLabel_4.setForeground(Color.WHITE);
+        lblNewLabel_4.setFont(new Font("Bangla MN", Font.PLAIN, 30));
+        lblNewLabel_4.setBounds(265, 272, 274, 45);
+        contentPane.add(lblNewLabel_4);
+        
+        passwordField = new JPasswordField();
+        passwordField.setBounds(238, 320, 321, 45);
+        contentPane.add(passwordField);
+        
+        JButton btnNewButton = new JButton("LOG IN");
+        btnNewButton.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		MangerView frame1 = new MangerView();
+    			frame1.setVisible(true);
+        	}
+        });
+        btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 25));
+        btnNewButton.setBounds(320, 396, 154, 45);
+        contentPane.add(btnNewButton);
+        
+        JLabel lblNewLabel_2 = new JLabel("Forget password ?");
+        lblNewLabel_2.setForeground(new Color(255, 204, 0));
+        lblNewLabel_2.setFont(new Font("Bangla MN", Font.BOLD, 28));
+        lblNewLabel_2.setBounds(256, 534, 292, 38);
+        contentPane.add(lblNewLabel_2);
+        
+        JButton btnNewButton_1 = new JButton("Press here");
+        btnNewButton_1.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+        btnNewButton_1.setBounds(322, 584, 154, 45);
+        contentPane.add(btnNewButton_1);
+        
+        JLabel lblNewLabel_3 = new JLabel("");
+        lblNewLabel_3.setIcon(new ImageIcon("/Users/bat911/Desktop/mc-removebg-preview.png"));
+        lblNewLabel_3.setBounds(738, 197, 330, 207);
+        contentPane.add(lblNewLabel_3);
+        
+        JLabel lblNewLabel = new JLabel("Welcome to McDonalds");
+        lblNewLabel.setForeground(Color.WHITE);
+        lblNewLabel.setFont(new Font("Bangla MN", Font.BOLD, 38));
+        lblNewLabel.setBounds(339, 17, 505, 70);
+        contentPane.add(lblNewLabel);
+        
+        JButton btnNewButton_2 = new JButton("Turn off");
+        btnNewButton_2.setFont(new Font("Lucida Grande", Font.BOLD, 20));
+        btnNewButton_2.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		System.exit(0);
+        	}
+        });
+        btnNewButton_2.setBounds(1046, 603, 132, 45);
+        contentPane.add(btnNewButton_2);
+        
+        // Optional: Add functionality for dragging the window
+        addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                initialClick = e.getPoint();
+            }
+        });
+
+        addMouseMotionListener(new MouseMotionAdapter() {
+            public void mouseDragged(MouseEvent e) {
+                int deltaX = e.getX() - initialClick.x;
+                int deltaY = e.getY() - initialClick.y;
+                setLocation(getLocation().x + deltaX, getLocation().y + deltaY);
+            }
+        });
+    }
+}

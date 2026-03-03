@@ -1,0 +1,207 @@
+package DataBaseProject;
+import java.awt.EventQueue;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import java.awt.Color;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+
+import java.awt.Font;
+import javax.swing.JTextField;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import java.sql.*;
+
+public class CustomerView extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+    private JPanel contentPane;
+    private JLabel lblCustomerName;
+    private JLabel lblCustomerID;
+
+    
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    CustomerView frame = new CustomerView(1); 
+                    frame.setVisible(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public CustomerView(int customerId) {
+    	setTitle("McDonalds");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 1200, 700);
+        contentPane = new JPanel();
+        contentPane.setBackground(new Color(159, 42, 35));
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+        setContentPane(contentPane);
+        contentPane.setLayout(null);
+
+        JLabel lblNewLabel = new JLabel("Hello ");
+        lblNewLabel.setBounds(113, 28, 113, 37);
+        lblNewLabel.setFont(new Font("Lucida Grande", Font.BOLD, 25));
+        lblNewLabel.setForeground(new Color(255, 255, 255));
+        contentPane.add(lblNewLabel);
+
+        lblCustomerName = new JLabel(""); 
+        lblCustomerName.setForeground(new Color(255, 255, 255));
+        lblCustomerName.setBackground(new Color(255, 255, 255));
+        lblCustomerName.setFont(new Font("Lucida Grande", Font.PLAIN, 19));
+        lblCustomerName.setBounds(204, 42, 265, 23);
+        contentPane.add(lblCustomerName);
+
+        JLabel lblNewLabel_2 = new JLabel("");
+        lblNewLabel_2.setIcon(new ImageIcon("/Users/samar43/Desktop/IMG_8860-removebg-preview copy 2.png"));
+        lblNewLabel_2.setBounds(276, 472, 669, 176);
+        contentPane.add(lblNewLabel_2);
+
+        lblCustomerID = new JLabel(""); 
+        lblCustomerID.setForeground(Color.WHITE);
+        lblCustomerID.setFont(new Font("Lucida Grande", Font.PLAIN, 19));
+        lblCustomerID.setBackground(Color.WHITE);
+        lblCustomerID.setBounds(204, 91, 265, 23);
+        contentPane.add(lblCustomerID);
+
+        JButton btnNewButton = new JButton("New Order");
+        btnNewButton.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnNewButton.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        	CutomerAdding fram2 = new CutomerAdding(customerId);
+        	 fram2.setVisible(true);
+
+        	}
+        });
+        btnNewButton.setBounds(274, 164, 251, 83);
+        contentPane.add(btnNewButton);
+
+        JButton btnViewOrderHistory = new JButton("View orders History");
+        btnViewOrderHistory.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnViewOrderHistory.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		 OrderHistory frame = new OrderHistory(customerId); 
+                 frame.setVisible(true);
+        	}
+        });
+        btnViewOrderHistory.setBounds(622, 265, 251, 83);
+        contentPane.add(btnViewOrderHistory);
+
+        JButton btnCancelOrder = new JButton("Cancel Order");
+        btnCancelOrder.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnCancelOrder.addActionListener(new ActionListener() {
+        	public void actionPerformed(ActionEvent e) {
+        		 DeleteOrder frame = new DeleteOrder(customerId);
+                 frame.setVisible(true);
+        	}
+        });
+        btnCancelOrder.setBounds(622, 164, 251, 83);
+        contentPane.add(btnCancelOrder);
+
+        JButton btnEditOrder = new JButton("Pay");
+        btnEditOrder.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnEditOrder.addActionListener(new ActionListener() {
+         public void actionPerformed(ActionEvent e) {
+          
+          int orderId = getOrderIdForCustomer(customerId);     
+                      if (orderId != -1) {
+                          CustomerPay frame = new CustomerPay(orderId , customerId); 
+                          frame.setVisible(true);
+                      } else {
+                       JOptionPane.showMessageDialog(contentPane, "No order to pay!");
+                      }
+                      
+
+         }
+        });
+        btnEditOrder.setBounds(274, 265, 251, 83);
+        contentPane.add(btnEditOrder);
+
+        JButton btnDeleteAccount = new JButton("Delete Account");
+        btnDeleteAccount.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnDeleteAccount.setForeground(new Color(159, 42, 35));
+        btnDeleteAccount.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+            	DeleteAcc frame = new DeleteAcc(customerId);
+				frame.setVisible(true);
+            }
+        });
+        btnDeleteAccount.setBounds(274, 360, 246, 83);
+        contentPane.add(btnDeleteAccount);
+
+        JButton btnLogOut = new JButton("Log Out");
+        btnLogOut.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        btnLogOut.setForeground(new Color(159, 42, 35));
+        btnLogOut.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+            	ReservationFeedbackForm frame = new ReservationFeedbackForm();
+				frame.setVisible(true);
+				
+              
+            }
+        });
+        btnLogOut.setBounds(622, 360, 251, 83);
+        contentPane.add(btnLogOut);
+        
+        JLabel lblId = new JLabel("ID : ");
+        lblId.setForeground(Color.WHITE);
+        lblId.setFont(new Font("Lucida Grande", Font.BOLD, 25));
+        lblId.setBounds(113, 77, 135, 49);
+        contentPane.add(lblId);
+
+       
+        fetchCustomerDetails(customerId);
+    }
+
+    private void fetchCustomerDetails(int customerId) {
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            String query = "SELECT FName, LName FROM CUSTOMER WHERE Customer_ID = ?";
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, customerId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        String firstName = rs.getString("FName");
+                        String lastName = rs.getString("LName");
+                        lblCustomerName.setText(firstName + " " + lastName);
+                        lblCustomerID.setText(String.valueOf(customerId));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+    private int getOrderIdForCustomer(int customerId) {
+        int orderId = -1;
+        String url = "jdbc:mysql://localhost:3306/databaseMAC";
+        String username = "root";
+        String password = "12345qweASD";
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            String query = "SELECT Order_Num FROM ORDERS WHERE C_ID = ? AND Status = 'Waiting for payment' LIMIT 1";
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, customerId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        orderId = rs.getInt("Order_Num");
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return orderId;
+    }
+}
